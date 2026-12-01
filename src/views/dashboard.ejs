@@ -7,6 +7,25 @@
     <p>Name: <%= name %></p>
     <p>Email: <%= email %></p>
 
+    <section class="volunteer-projects" aria-labelledby="volunteer-projects-heading">
+        <h2 id="volunteer-projects-heading">Projects You Volunteer For</h2>
+        <% if (volunteerProjects.length) { %>
+            <ul>
+                <% volunteerProjects.forEach(project => { %>
+                    <li>
+                        <a href="/project/<%= project.project_id %>"><%= project.title %></a>
+                        <span><%= project.organization_name %> | <%= project.formatted_date %> | <%= project.location %></span>
+                        <form action="/dashboard/project/<%= project.project_id %>/unvolunteer" method="POST">
+                            <button class="volunteer-action" type="submit">Remove me as a volunteer</button>
+                        </form>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } else { %>
+            <p>You have not signed up to volunteer for any projects yet.</p>
+        <% } %>
+    </section>
+
     <% if (user && user.role_name === 'admin') { %>
         <a href="/users">Users Page</a>
     <% } %>

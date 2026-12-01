@@ -75,6 +75,55 @@ const getProjectDetails = async (projectId) => {
     return result.rows[0];
 };
 
+const isUserVolunteeringForProject = async (userId, projectId) => {
+    const query = `
+        SELECT 1
+        FROM project_volunteer
+        WHERE user_id = $1 AND project_id = $2;
+    `;
+
+    const result = await db.query(query, [userId, projectId]);
+    return result.rows.length > 0;
+};
+
+const getVolunteerProjects = async (userId) => {
+    const query = `
+        SELECT
+            p.project_id,
+            p.title,
+            to_char(p.project_date, 'FMMonth FMDD, YYYY') AS formatted_date,
+            p.location,
+            o.name AS organization_name
+        FROM project_volunteer pv
+        JOIN project p ON p.project_id = pv.project_id
+        JOIN organization o ON o.organization_id = p.organization_id
+        WHERE pv.user_id = $1
+        ORDER BY p.project_date, p.title;
+    `;
+
+    const result = await db.query(query, [userId]);
+    return result.rows;
+};
+
+const addVolunteerToProject = async (userId, projectId) => {
+    const query = `
+        INSERT INTO project_volunteer (user_id, project_id)
+        VALUES ($1, $2)
+        ON CONFLICT (user_id, project_id) DO NOTHING;
+    `;
+
+    await db.query(query, [userId, projectId]);
+};
+
+const removeVolunteerFromProject = async (userId, projectId) => {
+    const query = `
+        DELETE FROM project_volunteer
+        WHERE user_id = $1 AND project_id = $2;
+    `;
+
+    await db.query(query, [userId, projectId]);
+};
+
 const createProject = async (title, description, location, date, organizationId) => {
     const query = `
       INSERT INTO project (title, description, location, project_date, organization_id)
@@ -151,4 +200,17 @@ const replaceCategoriesForProject = async (projectId, categoryIds) => {
     await db.query(`INSERT INTO project_category (project_id, category_id) VALUES ${values};`);
 };
 
-export { getAllProjects, getProjectsByOrganizationId, getUpcomingProjects, getProjectDetails, createProject, assignCategoriesToProject, updateProject, replaceCategoriesForProject };  
+export {
+    addVolunteerToProject,
+    createProject,
+    getAllProjects,
+    getProjectDetails,
+    getProjectsByOrganizationId,
+    getUpcomingProjects,
+    getVolunteerProjects,
+    isUserVolunteeringForProject,
+    removeVolunteerFromProject,
+    assignCategoriesToProject,
+    updateProject,
+    replaceCategoriesForProject
+};

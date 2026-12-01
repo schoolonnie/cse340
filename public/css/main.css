@@ -279,6 +279,41 @@ main p {
     color: var(--ink);
 }
 
+.volunteer-projects ul {
+    display: grid;
+    gap: 0.9rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.volunteer-projects li {
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--leaf);
+    background: var(--white);
+}
+
+.volunteer-projects form {
+    margin-top: 0.75rem;
+}
+
+.volunteer-action {
+    padding: 0.65rem 0.95rem;
+    border: 0;
+    border-radius: 3px;
+    background: var(--forest);
+    color: var(--white);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.volunteer-action:hover,
+.volunteer-action:focus-visible {
+    background: var(--leaf);
+}
+
 .categories-page li {
     display: flex;
     align-items: center;

@@ -8,6 +8,22 @@
     <p><strong>Location:</strong> <%= project.location %></p>
     <p><strong>Organization:</strong> <a href="/organization/<%= project.organization_id %>"><%= project.organization_name %></a></p>
 
+    <% if (user) { %>
+        <section aria-labelledby="volunteer-heading">
+            <h3 id="volunteer-heading">Volunteer for this project</h3>
+            <% if (isVolunteering) { %>
+                <p>You are volunteering for this project.</p>
+                <form action="/project/<%= project.project_id %>/unvolunteer" method="POST">
+                    <button class="volunteer-action" type="submit">Remove me as a volunteer</button>
+                </form>
+            <% } else { %>
+                <form action="/project/<%= project.project_id %>/volunteer" method="POST">
+                    <button class="volunteer-action" type="submit">Volunteer for this project</button>
+                </form>
+            <% } %>
+        </section>
+    <% } %>
+
     <h3>Categories</h3>
     <% if (categories && categories.length) { %>
         <ul>

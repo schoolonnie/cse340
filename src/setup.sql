@@ -148,3 +148,13 @@ SET
     name = EXCLUDED.name,
     password_hash = EXCLUDED.password_hash,
     role_id = EXCLUDED.role_id;
+
+-- ========================================
+-- Project Volunteer Signups
+-- ========================================
+CREATE TABLE project_volunteer (
+    user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    project_id INTEGER NOT NULL REFERENCES project(project_id) ON DELETE CASCADE,
+    volunteered_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, project_id)
+);

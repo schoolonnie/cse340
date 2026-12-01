@@ -1,5 +1,16 @@
 // Import any needed model functions
-import { getAllProjects, getProjectDetails, getUpcomingProjects, createProject, assignCategoriesToProject, updateProject, replaceCategoriesForProject } from '../models/projects.js';
+import {
+    addVolunteerToProject,
+    assignCategoriesToProject,
+    createProject,
+    getAllProjects,
+    getProjectDetails,
+    getUpcomingProjects,
+    isUserVolunteeringForProject,
+    removeVolunteerFromProject,
+    replaceCategoriesForProject,
+    updateProject
+} from '../models/projects.js';
 import { getAllOrganizations } from '../models/organizations.js';
 import { getAllCategories, getCategoriesByProjectId } from '../models/categories.js';
 import { body, validationResult } from 'express-validator';
@@ -49,8 +60,73 @@ const showProjectDetailsPage = async (req, res) => {
     }
 
     const categories = await getCategoriesByProjectId(projectId);
+    const isVolunteering = req.session.user
+        ? await isUserVolunteeringForProject(req.session.user.user_id, projectId)
+        : false;
     const title = `Project Details - ${projectDetails.title}`;
-    res.render('project', { title, project: projectDetails, categories });
+    res.render('project', { title, project: projectDetails, categories, isVolunteering });
+};
+
+const renderProjectNotFound = (res, projectId) => res.status(404).render('errors/404', {
+    title: 'Page Not Found',
+    error: `Project ${projectId} not found`,
+    stack: null
+});
+
+const isValidProjectId = (projectId) => /^\d+$/.test(projectId)
+    && Number.isSafeInteger(Number(projectId))
+    && Number(projectId) > 0;
+
+const processVolunteerSignup = async (req, res) => {
+    const projectId = req.params.id;
+    if (!isValidProjectId(projectId)) {
+        return renderProjectNotFound(res, projectId);
+    }
+
+    try {
+        const project = await getProjectDetails(projectId);
+        if (!project) {
+            return renderProjectNotFound(res, projectId);
+        }
+
+        await addVolunteerToProject(req.session.user.user_id, projectId);
+        req.flash('success', 'You are now volunteering for this project.');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        console.error('Error signing up to volunteer:', error);
+        req.flash('error', 'There was an error signing up to volunteer.');
+        res.redirect(`/project/${projectId}`);
+    }
+};
+
+const removeVolunteerSignup = async (req, res, redirectPath) => {
+    const projectId = req.params.id;
+    if (!isValidProjectId(projectId)) {
+        return renderProjectNotFound(res, projectId);
+    }
+
+    try {
+        const project = await getProjectDetails(projectId);
+        if (!project) {
+            return renderProjectNotFound(res, projectId);
+        }
+
+        await removeVolunteerFromProject(req.session.user.user_id, projectId);
+        req.flash('success', 'You are no longer volunteering for this project.');
+        res.redirect(redirectPath);
+    } catch (error) {
+        console.error('Error removing volunteer signup:', error);
+        req.flash('error', 'There was an error removing your volunteer signup.');
+        res.redirect(redirectPath);
+    }
+};
+
+const processVolunteerRemoval = async (req, res) => {
+    await removeVolunteerSignup(req, res, `/project/${req.params.id}`);
+};
+
+const processDashboardVolunteerRemoval = async (req, res) => {
+    await removeVolunteerSignup(req, res, '/dashboard');
 };
 
 const showNewProjectForm = async (req, res) => {
@@ -158,4 +234,15 @@ const processEditProjectForm = async (req, res) => {
 };
 
 // Export any controller functions
-export { showProjectsPage, showProjectDetailsPage, showNewProjectForm, processNewProjectForm, showEditProjectForm, processEditProjectForm, projectValidation };
+export {
+    processDashboardVolunteerRemoval,
+    processEditProjectForm,
+    processNewProjectForm,
+    processVolunteerRemoval,
+    processVolunteerSignup,
+    projectValidation,
+    showEditProjectForm,
+    showNewProjectForm,
+    showProjectDetailsPage,
+    showProjectsPage
+};

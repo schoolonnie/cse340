@@ -21,8 +21,11 @@ import {
     showOrganizationsPage
 } from './controllers/organizations.js';
 import {
+    processDashboardVolunteerRemoval,
     processEditProjectForm,
     processNewProjectForm,
+    processVolunteerRemoval,
+    processVolunteerSignup,
     projectValidation,
     showEditProjectForm,
     showNewProjectForm,
@@ -48,6 +51,9 @@ router.get('/organizations', showOrganizationsPage);
 router.get('/organization/:id', showOrganizationDetailsPage);
 router.get('/projects', showProjectsPage);
 router.get('/project/:id', showProjectDetailsPage);
+router.post('/project/:id/volunteer', requireLogin, processVolunteerSignup);
+router.post('/project/:id/unvolunteer', requireLogin, processVolunteerRemoval);
+router.post('/dashboard/project/:id/unvolunteer', requireLogin, processDashboardVolunteerRemoval);
 router.get('/categories', showCategoriesPage);
 router.get('/category/:id', showCategoryDetailsPage);
 router.get('/new-category', requireRole('admin'), showNewCategoryForm);
